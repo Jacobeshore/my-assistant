@@ -1,0 +1,26 @@
+# Your control panel. Change something, save, restart the assistant.
+name = "Friend"            # what it calls itself
+
+# ---- BRAIN ----
+brain = "claude_code"      # "claude_code" or "ollama" (local / your own server)
+fast_model = "haiku"       # everyday chat
+smart_model = "sonnet"     # used after you type /smart
+
+ollama_url = "http://localhost:11434"   # point this at your own server later
+ollama_model = "qwen3.5:4b"
+
+# ---- VOICE ----
+speak = true
+# One voice, or a blend of several. The numbers are the mix.
+# bm_/bf_ = British male/female, am_/af_ = American male/female
+voice = { bm_george = 0.6, am_michael = 0.4 }
+accent = "en-gb"           # "en-gb" or "en-us"
+speed = 1.05               # 0.8 slow, 1.0 normal, 1.2 quick
+
+# ---- EARS ----
+whisper_model = "mlx-community/whisper-small-mlx"
+language = "en"
+
+# ---- BANK ----
+bank_results = 3           # how many notes to look up per message. Fewer is faster
+bank_skip = []             # don't import chats with these words in the title, like ["hinge"]

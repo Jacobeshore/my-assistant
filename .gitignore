@@ -1,0 +1,9 @@
+.venv/
+models/
+__pycache__/
+*.log
+timings.csv
+memory.md
+bank/
+bank.db*
+exports/
