@@ -1,6 +1,7 @@
 """Your assistant. Run it with:  ./run.sh   (or ./run.sh --text for no audio)"""
 import csv
 import os
+import shutil
 import sys
 import time
 import tomllib
@@ -18,6 +19,9 @@ HELP = """
   /remember ...   always know this (goes in memory.md, keep it short)
   /note ...       be able to look this up (goes in the bank)
   /search ...     see what the bank finds
+  /lift ...       log a lift, like: /lift squat 125 3x8
+  /gym            show the workout plan
+  /today          show the date
   /mute /unmute   turn speech off or on
   /quit
 """
@@ -95,6 +99,8 @@ def main():
     with open("config.toml", "rb") as file:
         config = tomllib.load(file)
     text_only = "--text" in sys.argv
+    if not os.path.exists("memory.md"):     # first run: start from the example
+        shutil.copy("memory.example.md", "memory.md")
 
     print("Waking up...")
     brain = make_brain(config, build_prompt(config))
@@ -142,7 +148,7 @@ def main():
             if text.startswith("/lift "):
                 fact = text.removeprefix("/lift ").strip()
                 with open("bank/gym log.md", "a", encoding="utf-8") as file:
-                    file.write(f"- {date.today(): {fact}}\n")
+                    file.write(f"- {date.today()}: {fact}\n")
                 print("  Saved. Progress noted.")
                 bank.update()
                 continue

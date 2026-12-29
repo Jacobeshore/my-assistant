@@ -1,0 +1,3 @@
+- Replace these lines with a few facts about you.
+- Keep it short. This whole file is sent with every conversation.
+- Longer notes go in the bank/ folder, where they can be looked up.

@@ -1,56 +1,76 @@
-# My assistant, version 1
+# My Assistant
 
-    you -> ears.py -> main.py -> brain.py -> main.py -> voice.py -> you
+A personal AI assistant for the Mac terminal that answers questions using my own notes, and can listen and speak using speech models that run on my computer.
 
-## Start it
-Needs an Apple Silicon Mac on macOS 14 or newer, Python 3.11 to 3.13, and Claude Code installed and signed in.
+<!-- DEMO: record 20 to 30 seconds, then drag the video in right here using GitHub's editor. -->
 
-    ./setup.sh        # once. Downloads a few GB of packages and the voice model
-    ./run.sh --text   # test the brain first, no audio
-    ./run.sh          # talk or type
+```
+You: /lift squat 115 3x8
+  Saved. Progress noted.
 
-The first time you talk, it downloads the listening model, and your Mac asks
-to let Terminal use the microphone.
+You: What did I last squat?
+  [looked up: Gym; gym log]
 
-## The files
-| File | What it does | Try changing |
-|---|---|---|
-| personality.md | How it acts | The humor number |
-| config.toml | Voice, accent, speed, models | The voice blend |
-| memory.md | What it always knows | Add a line |
-| bank.py | Searches the bank | CHUNK_SIZE, or the SKIP words |
-| import_claude.py | Turns a Claude export into bank files | |
-| main.py | The loop connecting everything | Add a / command |
-| brain.py | Claude Code or a local model | Add your own brain |
-| voice.py | Text to speech | How sentences are split |
-| ears.py | Speech to text | Stop recording on silence |
+Friend: You last squatted 115 pounds for 3 sets of 8, according to your notes
+from today, December 28, 2026. Next leg day, try starting at 125 for 3 sets
+of 6 to 8.
+```
 
-## Make it faster
-Every reply adds a line to timings.csv:
-- hearing_s: turning your speech into text
-- first_word_s: waiting for the brain
-- first_sound_s: total wait until it speaks
+The answer combines two of my files: a workout log that the `/lift` command writes, and a training plan.
 
-Find the biggest number, change one thing, and compare the averages.
+## How it works
 
-## Use a local brain
-Install Ollama, run `ollama pull qwen3.5:4b`, and set `brain = "ollama"` in
-config.toml. For your own server later, change `ollama_url`.
-A local brain can't search the web yet.
+```
+ you ──> ears.py ──> main.py ──> brain.py ──> main.py ──> voice.py ──> you
+         speech       │  ▲       Claude Code,             text to
+         to text      ▼  │       or a local model         speech
+                     bank.py
+                  searches my notes
+```
 
-## The bank
-memory.md is what it always knows. bank/ is what it can look up.
-Put any .md or .txt file in bank/ and restart. To remove something, delete its file.
+- **`memory.md`** holds a few facts the assistant always knows.
+- **`bank/`** holds everything it can look up. Each question pulls in only the few best matches.
+- **`brain.py`** hides which AI model is in use, so switching from Claude Code to a local model is one line in `config.toml`.
 
-To import your Claude chats:
-1. On claude.ai, go to Settings > Privacy > Export data.
-2. Put every ZIP it gives you into exports/.
-3. Run `.venv/bin/python import_claude.py`
+## What was hard
 
-bank.db is only the search index. If it ever acts odd, delete it and restart.
+**Giving it a lot of knowledge without slowing it down.** Sending every note with every question would be slow and use up my plan. Instead, `bank.py` cuts notes into chunks, indexes them with SQLite, and ranks them with BM25, a formula where rare words count for more. In a test with 2,000 made-up chats, a search took about 0.04 seconds. `show_search.py` prints the idea step by step.
 
-## What leaves your Mac
-Only the few notes looked up for a message are sent, not the whole bank.
-Your audio stays on your Mac. With the Claude Code brain, the text of your
-messages, personality.md and memory.md go to Anthropic. Keep passwords and card
-numbers out of memory.md. With a local brain, that text stays with you.
+**A bug with no error message.** The search skips chunks it has already shown the model. It tracked them by ID, but SQLite could reuse an ID after a file changed, so a newly logged lift sometimes looked like old news and was left out. Comparing the text itself fixed it.
+
+**Keeping replies quick.** Starting Claude Code is slow, so the program starts it once and keeps it open. It also logs how long each reply takes. In my first six typed messages, the first word arrived in 0.4 to 1.0 seconds.
+
+## Run it
+
+You need an Apple Silicon Mac on macOS 14 or newer, Python 3.11 to 3.13, and [Claude Code](https://code.claude.com/docs) installed and signed in. Setup downloads a few GB.
+
+```bash
+git clone https://github.com/Jacobeshore/my-assistant.git
+cd my-assistant
+./setup.sh
+./run.sh --text    # typing only
+./run.sh           # typing and speech
+```
+
+Your notes stay out of Git. With Claude Code as the brain, your messages, `memory.md`, `personality.md` and the notes it looks up are sent to Anthropic. See the [guide](docs/GUIDE.md) for settings, privacy and using a local model.
+
+## Status
+
+**Working**
+- Text chat with memory and note search
+- Commands: `/note`, `/search`, `/remember`, `/lift`, `/gym`, `/today`
+- Switching between a faster and a smarter model
+
+**Built, still being tested**
+- Speech in (Whisper) and speech out (Kokoro)
+- Importing a Claude data export
+- Running on a local model through Ollama
+
+**Next**
+- Search by meaning, so "leg workout" finds a note that only says "squats"
+- Hands-free conversation
+- Looking at the screen, only when asked
+
+## How I built this
+
+I'm a math and computer science student at UC San Diego, and I'm building this to learn. I set the goals and direction, and Claude wrote most of the first version with me. I added the `/lift`, `/gym` and `/today` commands myself, and I'm writing more of it as I go.

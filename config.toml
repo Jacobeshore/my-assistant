@@ -23,4 +23,4 @@ language = "en"
 
 # ---- BANK ----
 bank_results = 3           # how many notes to look up per message. Fewer is faster
-bank_skip = []             # don't import chats with these words in the title, like ["hinge"]
+bank_skip = []             # don't import chats with these words in the title, like ["private"]
